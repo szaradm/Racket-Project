@@ -203,6 +203,150 @@
 ;(f5 6969)
 
 
+; GIU PLEASE
+
+
+
+; Creating the main window
+(define frame
+  (new frame%
+       [label "Bank Management System"]
+       [width 600]
+       [height 700]))
+
+; Input fields
+(define name-field
+  (new text-field%
+       [parent frame]
+       [label "Name:"]))
+
+(define surname-field
+  (new text-field%
+       [parent frame]
+       [label "Surname:"]))
+
+(define id-field
+  (new text-field%
+       [parent frame]
+       [label "ID:"]))
+
+(define balance-field
+  (new text-field%
+       [parent frame]
+       [label "Balance:"]))
+
+(define interest-field
+  (new text-field%
+       [parent frame]
+       [label "Interest:"]))
+
+; Output area
+(define output (new text%))
+
+(define canvas
+  (new editor-canvas%
+       [parent frame]
+       [editor output]
+       [min-height 200]))
+
+; Function to display results
+(define (display-result result)
+  (send output erase)
+  (cond
+    [(list? result)
+     (if (empty? result)
+         (send output insert "No accounts found!")
+         (for ([account result])
+           (send output insert
+                 (format "~a\n\n" account))))]
+    [else
+     (send output insert (format "~a" result))]))
+
+; Display all accounts
+(new button%
+     [parent frame]
+     [label "Display All Accounts"]
+     [callback
+      (λ (button event)
+        (display-result banklist))])
+
+; Display overdraft accounts
+(new button%
+     [parent frame]
+     [label "Overdraft Accounts"]
+     [callback
+      (λ (button event)
+        (display-result (f1 banklist)))])
+
+; Search by interest
+(new button%
+     [parent frame]
+     [label "Search by Interest"]
+     [callback
+      (λ (button event)
+        (define interest
+          (string->number
+           (send interest-field get-value)))
+
+        (if (number? interest)
+            (display-result (f2 banklist interest))
+            (display-result "Invalid interest rate!")))])
+
+; Create a new bank account
+(new button%
+     [parent frame]
+     [label "Create Account"]
+     [callback
+      (λ (button event)
+        (define name (send name-field get-value))
+        (define surname (send surname-field get-value))
+        (define id
+          (string->number (send id-field get-value)))
+        (define balance
+          (string->number (send balance-field get-value)))
+        (define interest
+          (string->number (send interest-field get-value)))
+
+        (if (or (equal? (string-trim name) "")
+                (equal? (string-trim surname) ""))
+            (display-result "Enter a name and surname!")
+            (let ([result
+                   (f3 (bank name surname id balance interest))])
+              (if (void? result)
+                  (display-result "Account created successfully!")
+                  (display-result result)))))])
+
+; Delete an account
+(new button%
+     [parent frame]
+     [label "Delete Account"]
+     [callback
+      (λ (button event)
+        (define id
+          (string->number (send id-field get-value)))
+
+        (if (number? id)
+            (let ([result (f4 id)])
+              (if (void? result)
+                  (display-result "Account deleted successfully!")
+                  (display-result result)))
+            (display-result "Invalid ID!")))])
+
+; Search for an account
+(new button%
+     [parent frame]
+     [label "Search by ID"]
+     [callback
+      (λ (button event)
+        (define id
+          (string->number (send id-field get-value)))
+
+        (if (number? id)
+            (display-result (f5 id))
+            (display-result "Invalid ID!")))])
+
+; show time
+(send frame show #t)
 
 
 
